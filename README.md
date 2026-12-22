@@ -34,7 +34,7 @@ are tiny and random. It shows that the pipeline works from end to end.
 | Generating synthetic training data | [`kinglet/datagen/`](kinglet/datagen): see [below](#1-generate-the-data) |
 | The gate decision model | [`kinglet/gate/`](kinglet/gate), [`configs/gate.yaml`](configs/gate.yaml). Loss: [`losses.py`](kinglet/gate/losses.py). Loop: [`trainer.py`](kinglet/gate/trainer.py) |
 | The action decision model | [`kinglet/action/`](kinglet/action), [`configs/action.yaml`](configs/action.yaml). Loss and LoRA: [`model.py`](kinglet/action/model.py). Loop: [`train.py`](kinglet/action/train.py) |
-| Teaching it to wait | `not_yet: train` in `configs/action.yaml`, and [`scripts/action_examples.py`](scripts/action_examples.py), which picks the words it learns to wait on |
+| Teaching it to act mid-sentence | `not_yet: train` in `configs/action.yaml`, and [`scripts/action_examples.py`](scripts/action_examples.py), which picks the words it learns to wait on |
 | Results on one-step commands | [`kinglet/end_to_end.py`](kinglet/end_to_end.py): whole commands, used for the blind set. `kinglet/system.py`: strict scoring of the first test set. [`kinglet/earliness.py`](kinglet/earliness.py): how early it acts |
 | Training Kinglet for multi-step tasks | [`kinglet/multistep/`](kinglet/multistep), [`configs/multistep.yaml`](configs/multistep.yaml), [`scripts/multistep_rows.py`](scripts/multistep_rows.py) |
 | What didn't work | `distill` in [`kinglet/gate/config.py`](kinglet/gate/config.py), and `goal.thought` in `kinglet/action/train.py` for short thoughts |
