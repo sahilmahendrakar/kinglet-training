@@ -1,0 +1,38 @@
+# Kinglet's adapter for multi-step tasks (round 2 in the post): the one-step adapter, trained further on the
+# teacher's practice runs and on its corrections of the student's runs, with a share of the one-step moments
+# mixed in so the one-step skill stays.
+#   python scripts/multistep_rows.py --runs ... --out runs/multistep-data
+#   python -m kinglet.action.train --config configs/multistep.yaml --out runs/multistep --device cuda
+kind: posttrain
+seed: 13
+base: d1-2b
+query: heard
+init_adapter: runs/action/best
+shortlist: {spec: bienc@runs/gate, k: 32, force_gold: true}
+options: {shuffle: true, not_yet: train}
+when:
+  train_moments: runs/examples/train.txt
+  dev_moments: runs/examples/dev.txt
+  also_at: true
+  early_act: candidate
+goal:
+  rows: runs/multistep-data/rows.jsonl
+  dev_rows: runs/multistep-data/dev_rows.jsonl
+  contexts: runs/multistep-data/contexts.jsonl
+  repeat: 2.0
+  step_share: 0.25
+lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: ""}
+data:
+  train: [data/train/round3]
+  test: [data/test]
+  dev_frac: 0.1
+  split_seed: 13
+  allow_test_context_overlap: true
+train:
+  epochs: 1.0
+  micro_batch: 2                 # multi-step prompts are longer
+  grad_accum: 16
+  lr: 1.0e-4
+  warmup_frac: 0.05
+  eval_every: 100
+  eval_at_start: true

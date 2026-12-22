@@ -1,0 +1,34 @@
+# The action decision model that ships in Kinglet (one-step commands): LiquidAI's d1-2B with a LoRA adapter.
+#   python -m kinglet.action.train --config configs/action.yaml --out runs/action --device cuda
+# Needs the trained gate (runs/gate) and the moment lists of scripts/action_examples.py (runs/examples).
+# Every key and its default is in kinglet/action/train.py; an unknown key is an error.
+kind: posttrain
+seed: 13
+base: d1-2b
+query: heard                     # the model reads the pending step's words only
+shortlist:
+  spec: bienc@runs/gate          # the candidates come from the trained gate, as in the running system
+  k: 32
+  force_gold: true               # training only: a right answer the gate missed is put back
+options:
+  shuffle: true
+  not_yet: train                 # "not yet" is an answer like the others: this is what teaches it to wait
+when:
+  train_moments: runs/examples/train.txt
+  dev_moments: runs/examples/dev.txt
+  also_at: true
+  early_act: candidate           # once the words are clear, acting is the only right answer
+lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: ""}
+data:
+  train: [data/train/round3]
+  test: [data/test]
+  dev_frac: 0.1                  # the gate's split, so dev commands are new to both models
+  split_seed: 13
+  allow_test_context_overlap: true
+train:
+  epochs: 2.0
+  micro_batch: 4
+  grad_accum: 8                  # 32 examples a step
+  lr: 1.0e-4
+  warmup_frac: 0.05
+  eval_every: 200

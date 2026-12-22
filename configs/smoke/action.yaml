@@ -1,0 +1,16 @@
+# Tiny random stand-in for d1-2B on the made-up example data.
+kind: posttrain
+base: d1-tiny
+shortlist: {spec: bienc@runs/smoke/gate, k: 6}
+when:
+  train_moments: runs/smoke/examples/train.txt
+  dev_moments: runs/smoke/examples/dev.txt
+  also_at: true
+  early_act: candidate
+lora: {r: 4, alpha: 8}
+data:
+  train: [examples/train]
+  test: [examples/test]
+  dev_frac: 0.2
+  allow_test_context_overlap: true
+train: {epochs: 1.0, micro_batch: 4, grad_accum: 2, eval_every: 10, lr: 1.0e-3}

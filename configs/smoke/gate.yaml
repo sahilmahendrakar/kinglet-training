@@ -1,0 +1,9 @@
+# Tiny random encoder on the made-up example data: checks that the pipeline runs, learns nothing useful.
+family: bienc
+encoder: {name: tiny-random}
+data:
+  train: [examples/train]
+  test: [examples/test]
+  dev_frac: 0.2
+  allow_test_context_overlap: true
+train: {max_steps: 60, warmup_steps: 5, eval_every: 20, contexts_per_batch: 2, moments_per_context: 8, amp: "off", final_weight: 3.0, lr_encoder: 1.0e-3}

@@ -1,0 +1,32 @@
+# The gate decision model that ships in Kinglet: all-MiniLM-L6-v2 (23M parameters), every weight fine-tuned.
+#   python -m kinglet.gate.run --config configs/gate.yaml --out runs/gate --device cuda
+# Every key and its default is in kinglet/gate/config.py; an unknown key is an error.
+family: bienc
+seed: 13
+encoder:
+  name: sentence-transformers/all-MiniLM-L6-v2
+  pooling: mean
+  max_option_tokens: 24
+  max_query_tokens: 40
+data:
+  train: [data/train/round3]
+  test: [data/test]              # never trained on, never used to choose a checkpoint; checked for overlap
+  dev_frac: 0.1                  # held out by whole command
+  split_seed: 13
+  allow_test_context_overlap: true   # test commands may be spoken on the training screens, never the same commands
+train:
+  max_steps: 8400
+  lr_encoder: 3.0e-5
+  lr_head: 1.0e-3                # the learned temperature
+  warmup_steps: 150
+  contexts_per_batch: 2          # 2 screens x 16 moments a batch
+  moments_per_context: 16
+  eval_every: 250                # the checkpoint with the lowest dev loss is kept
+  amp: bf16
+  final_weight: 3.0              # the last word of a step counts three times
+augment:
+  enabled: true
+  candidate_keep_min: 0.6        # drop up to 40% of the wrong candidates of a screen
+  shuffle: true
+model:
+  init_temperature: 0.05
